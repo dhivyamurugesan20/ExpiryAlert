@@ -2,7 +2,7 @@ package com.expiryalert;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.web.bind.annotation.*;
-
+ 
 @RestController @RequestMapping("/api/categories")
 public class CategoryController {
   private final CategoryRepo repo;
