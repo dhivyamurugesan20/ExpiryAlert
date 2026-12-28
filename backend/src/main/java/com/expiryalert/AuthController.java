@@ -31,7 +31,7 @@ public class AuthController {
     User u = users.findByEmail(r.email().trim().toLowerCase())
       .filter(x -> enc.matches(r.password(), x.password))
       .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password"));
-    return new Session(security.token(u), u);
+    return new Session(security.token(u), u); 
   }
   @GetMapping("/users") List<User> all() { return users.findAll(); }
   @PutMapping("/users/{id}/role")
