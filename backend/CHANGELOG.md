@@ -5,7 +5,7 @@ All notable changes to the ExpiryAlert backend are documented in this file.
 ## [Unreleased]
 - Planned: Organizations & employees module
 - Planned: Renewal request workflow, activity log, file uploads, and WebSockets
-- Planned: Frontend API integration replacing localStorage
+- Planned: Frontend API integration replacing localStorage 
 
 ## [1.0.0] - 2026-12-28
 ### Added
