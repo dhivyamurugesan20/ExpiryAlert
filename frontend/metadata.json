@@ -1,0 +1,6 @@
+{
+  "name": "ExpiryAlert",
+  "description": "Smart Document Expiry Tracker — Manage, monitor, and renew critical documents from one intelligent workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
