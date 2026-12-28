@@ -3,7 +3,7 @@
 ## Goals
 Support multi-user HR teams managing compliance documents across employees.
 
-## Planned Entities
+## Planned Entities 
 - Organization: id, 
 ame, createdAt
 - Employee: id, organizationId, userId (nullable), ullName, department, email
