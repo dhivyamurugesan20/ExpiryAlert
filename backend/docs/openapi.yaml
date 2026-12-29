@@ -1,0 +1,169 @@
+openapi: 3.0.3
+info:
+  title: ExpiryAlert Backend API
+  version: 1.0.0
+  description: REST API for tracking document expirations, categories, notifications, and users.
+servers:
+  - url: http://localhost:8080
+    description: Local Spring Boot server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 8, maxLength: 72 }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+paths:
+  /api/auth/register:
+    post:
+      summary: Register a new individual user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '200': { description: Session token and user object }
+        '409': { description: Email already exists }
+  /api/auth/login:
+    post:
+      summary: Authenticate and receive a JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { description: Session token and user object }
+        '401': { description: Invalid email or password }
+  /api/documents:
+    get:
+      summary: List documents (all for admin, owned for others)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Array of documents }
+    post:
+      summary: Create a new document
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, categoryId, expiryDate]
+              properties:
+                title: { type: string }
+                documentNumber: { type: string }
+                categoryId: { type: integer, format: int64 }
+                issuer: { type: string }
+                issueDate: { type: string, format: date }
+                expiryDate: { type: string, format: date }
+                reminderDays: { type: integer, minimum: 1 }
+                notes: { type: string }
+                renewal: { type: boolean }
+      responses:
+        '200': { description: Created document }
+        '400': { description: Invalid dates or unknown category }
+  /api/documents/{id}:
+    put:
+      summary: Update an existing document
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { description: Updated document }
+        '404': { description: Not found or not owner }
+    delete:
+      summary: Delete a document
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { description: Deleted }
+        '404': { description: Not found or not owner }
+  /api/categories:
+    get:
+      summary: List document categories
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Array of categories }
+    post:
+      summary: Create a category (admin only)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Created category }
+        '403': { description: Forbidden }
+  /api/categories/{id}:
+    delete:
+      summary: Delete a category (admin only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { description: Deleted }
+  /api/notifications:
+    get:
+      summary: List current user notifications (newest first)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Array of notifications }
+  /api/notifications/{id}/read:
+    put:
+      summary: Mark a notification as read
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { description: Updated notification }
+  /api/users:
+    get:
+      summary: List all users (admin only)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Array of users }
+  /api/users/{id}/role:
+    put:
+      summary: Update a user role (admin only)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [individual, hr, admin] }
+      responses:
+        '200': { description: Updated user }
