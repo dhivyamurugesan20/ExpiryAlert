@@ -56,7 +56,7 @@ public class Security {
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
       .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
       .authorizeHttpRequests(a -> a
-        .requestMatchers("/api/auth/**", "/error").permitAll()
+        .requestMatchers("/api/auth/**", "/api/health", "/error").permitAll()
         .requestMatchers(HttpMethod.GET, "/api/categories").authenticated()
         .requestMatchers("/api/categories/**", "/api/users/**").hasRole("admin")
         .anyRequest().authenticated())
